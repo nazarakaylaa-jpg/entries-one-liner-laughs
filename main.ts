@@ -94,4 +94,14 @@ const written = readFileSync(join(outDir, "entry.txt"), "utf8");
 if (written !== ENTRY) {
   throw new Error("entry.txt round-trip mismatch");
 }
+// The gate counts characters and the leaderboard tie-break counts
+// bytes: the line is ASCII-only, so both must be 143, and there must
+// be no trailing newline inflating either count.
+const bytes = Buffer.byteLength(written, "utf8");
+if (bytes !== chars) {
+  throw new Error(`entry byte length ${bytes} != character length ${chars}`);
+}
+if (written.endsWith("\n") || written.endsWith("\r")) {
+  throw new Error("entry.txt must not end with a newline");
+}
 console.log(`wrote ${join(outDir, "entry.txt")} (${chars} characters)`);
